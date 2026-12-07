@@ -38,6 +38,7 @@ model Exercise {
   id          Int    @id @default(autoincrement())
   name        String @unique
   muscleGroup String @default("General")
+  videoUrl    String?
 
   workoutExercises WorkoutExercise[]
   sessionSets      SessionSet[]
