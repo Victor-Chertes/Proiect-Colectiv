@@ -6,6 +6,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Toast from '../../components/ui/Toast';
 import useToast from '../../hooks/useToast';
 import Spinner from '../../components/ui/Spinner';
+import ExerciseVideo from '../../components/ExerciseVideo';
 
 const buildFlatSets = (workout) =>
   workout.exercises.flatMap((we) =>
@@ -13,6 +14,7 @@ const buildFlatSets = (workout) =>
       exerciseId: we.exerciseId,
       exerciseName: we.exercise.name,
       muscleGroup: we.exercise.muscleGroup,
+      videoUrl: we.exercise.videoUrl,
       setNumber: i + 1,       
       totalSets: we.sets,
       targetReps: we.reps,
@@ -32,6 +34,8 @@ const ActiveWorkoutPage = () => {
   const [actualReps, setActualReps] = useState(0);
   const [restTimeLeft, setRestTimeLeft] = useState(0);
   const [completedSets, setCompletedSets] = useState([]);
+  // Exercise whose guide video is expanded; stays open across its sets, closes for a new exercise.
+  const [videoOpenFor, setVideoOpenFor] = useState(null);
 
   const [saving, setSaving] = useState(false);
   const [showAbandonDialog, setShowAbandonDialog] = useState(false);
@@ -213,6 +217,15 @@ const ActiveWorkoutPage = () => {
                 Set {currentSet.setNumber} of {currentSet.totalSets}
               </p>
             </div>
+
+            <ExerciseVideo
+              url={currentSet.videoUrl}
+              title={currentSet.exerciseName}
+              open={videoOpenFor === currentSet.exerciseId}
+              onToggle={() =>
+                setVideoOpenFor((id) => (id === currentSet.exerciseId ? null : currentSet.exerciseId))
+              }
+            />
 
             <div className="card w-full max-w-xs text-center py-5">
               <p className="text-gray-400 text-xs uppercase tracking-wider mb-3">
