@@ -59,4 +59,20 @@ const abandonSession = async (req, res) => {
   }
 };
 
-module.exports = { startSession, completeSet, finishSession, abandonSession };
+const getHistory = async (req, res) => {
+  try {
+    const raw = String(req.query.exerciseIds || '');
+    const exerciseIds = [...new Set(
+      raw.split(',').map((id) => parseInt(id, 10)).filter((id) => Number.isInteger(id) && id > 0)
+    )];
+    if (exerciseIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'exerciseIds este obligatoriu.' });
+    }
+    const history = await sessionService.getExerciseHistory({ userId: req.user.id, exerciseIds });
+    res.json({ success: true, history });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+module.exports = { getHistory, startSession, completeSet, finishSession, abandonSession };
