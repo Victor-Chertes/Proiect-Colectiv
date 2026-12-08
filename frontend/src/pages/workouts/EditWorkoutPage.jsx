@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { workoutService } from '../../services/workoutService';
 import Toast from '../../components/ui/Toast';
 import useToast from '../../hooks/useToast';
+import ExerciseWheel from '../../components/workouts/ExerciseWheel';
+import { FerrisWheel } from 'lucide-react';
 import Spinner from '../../components/ui/Spinner';
 
 const EditWorkoutPage = () => {
@@ -16,6 +18,7 @@ const EditWorkoutPage = () => {
   const [selectedExercises, setSelectedExercises] = useState([]);
 
   const [availableExercises, setAvailableExercises] = useState([]);
+  const [wheelOpen, setWheelOpen] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -251,6 +254,15 @@ const EditWorkoutPage = () => {
               </svg>
               Add Exercise
             </button>
+            <button
+              type="button"
+              onClick={() => setWheelOpen(true)}
+              disabled={availableExercises.length === 0}
+              className="btn-secondary text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <FerrisWheel className="w-5 h-5" aria-hidden="true" />
+              Spin the wheel
+            </button>
           </div>
         </div>
 
@@ -270,6 +282,14 @@ const EditWorkoutPage = () => {
           )}
         </button>
       </form>
+
+      <ExerciseWheel
+        isOpen={wheelOpen}
+        onClose={() => setWheelOpen(false)}
+        exercises={availableExercises}
+        selectedExercises={selectedExercises}
+        onAdd={(row) => setSelectedExercises((prev) => [...prev, row])}
+      />
     </div>
   );
 };

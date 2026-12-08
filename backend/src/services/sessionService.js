@@ -98,7 +98,43 @@ const abandonWorkoutSession = async ({ sessionId, userId }) => {
   });
 };
 
+// Last few completed sessions per exercise, newest first, for the given user.
+const HISTORY_SESSIONS_PER_EXERCISE = 3;
+
+const getExerciseHistory = async ({ userId, exerciseIds }) => {
+  const rows = await prisma.sessionSet.findMany({
+    where: {
+      exerciseId: { in: exerciseIds },
+      session: { userId, status: 'COMPLETED' },
+    },
+    select: {
+      exerciseId: true,
+      sessionId: true,
+      setNumber: true,
+      targetReps: true,
+      actualReps: true,
+      session: { select: { finishedAt: true } },
+    },
+    orderBy: [{ session: { finishedAt: 'desc' } }, { setNumber: 'asc' }],
+  });
+
+  const history = {};
+  for (const row of rows) {
+    if (!history[row.exerciseId]) history[row.exerciseId] = [];
+    const sessions = history[row.exerciseId];
+    let entry = sessions.find((s) => s.sessionId === row.sessionId);
+    if (!entry) {
+      if (sessions.length >= HISTORY_SESSIONS_PER_EXERCISE) continue;
+      entry = { sessionId: row.sessionId, finishedAt: row.session.finishedAt, sets: [] };
+      sessions.push(entry);
+    }
+    entry.sets.push({ targetReps: row.targetReps, actualReps: row.actualReps });
+  }
+  return history;
+};
+
 module.exports = {
+  getExerciseHistory,
   destroySession,
   cleanExpiredTokens,
   startWorkoutSession,
